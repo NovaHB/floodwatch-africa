@@ -1,0 +1,88 @@
+version: 2
+
+models:
+  - name: mart_floods_by_country
+    description: >
+      Flood impact aggregated by country and year. One row per
+      country / iso / subregion / start_year combination.
+    columns:
+      - name: country
+        description: Country name as reported by EM-DAT.
+      - name: iso
+        description: ISO-3166 alpha-3 country code.
+      - name: subregion
+        description: UN sub-region the country belongs to.
+      - name: start_year
+        description: Year the flood events started.
+      - name: flood_count
+        description: Number of flood events for the country in the year.
+      - name: total_deaths
+        description: Sum of recorded deaths across the events.
+      - name: total_affected
+        description: Sum of people affected across the events.
+      - name: total_damage_000_usd
+        description: Sum of estimated damage in thousands of US dollars.
+      - name: avg_duration_days
+        description: >
+          Average event duration in days (null end dates are ignored).
+
+  - name: mart_floods_by_year
+    description: >
+      Flood impact aggregated by year and sub-region. One row per
+      start_year / subregion combination.
+    columns:
+      - name: start_year
+        description: Year the flood events started.
+      - name: subregion
+        description: UN sub-region.
+      - name: flood_count
+        description: Number of flood events in the sub-region for the year.
+      - name: total_deaths
+        description: Sum of recorded deaths across the events.
+      - name: total_affected
+        description: Sum of people affected across the events.
+      - name: total_damage_000_usd
+        description: Sum of estimated damage in thousands of US dollars.
+      - name: countries_affected
+        description: Distinct count of countries (iso) with events.
+
+  - name: mart_severity_trends
+    description: >
+      Event counts and human impact by year and severity tier, for
+      tracking how flood severity shifts over time.
+    columns:
+      - name: start_year
+        description: Year the flood events started.
+      - name: severity_tier
+        description: >
+          Impact tier derived from total_affected (Critical, Severe,
+          Moderate, Minor, or Unknown).
+      - name: event_count
+        description: Number of flood events in the tier for the year.
+      - name: total_deaths
+        description: Sum of recorded deaths across the events.
+      - name: total_affected
+        description: Sum of people affected across the events.
+
+  - name: mart_nigeria_floods
+    description: >
+      All Nigeria (iso = 'NGA') flood events from the intermediate
+      layer, ranked by the number of people affected.
+    columns:
+      - name: dis_no
+        description: EM-DAT disaster identifier.
+        tests:
+          - unique
+          - not_null
+      - name: iso
+        description: ISO-3166 alpha-3 country code (always 'NGA').
+      - name: total_affected
+        description: People affected by the event.
+      - name: severity_tier
+        description: Impact tier derived from total_affected.
+      - name: duration_days
+        description: Event length in days (null when end date is unknown).
+      - name: affected_rank
+        description: >
+          Rank of the event by total_affected, descending (1 = most
+          people affected).

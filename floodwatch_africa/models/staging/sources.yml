@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: emdat
+    description: >
+      Raw EM-DAT disaster data loaded from the EM-DAT Excel export via
+      scripts/load_emdat_to_bigquery.py. Filtered to African flood events.
+    database: africa-growth-lens
+    schema: floodwatch_africa
+    tables:
+      - name: raw_emdat_floods
+        description: >
+          Verified EM-DAT flood events across Africa (2000-2026), one row per
+          disaster. Column names are snake_cased at load time; a loaded_at
+          timestamp records the ingestion time.
+        columns:
+          - name: disno
+            description: EM-DAT disaster identifier (DisNo.).
+            tests:
+              - unique
+              - not_null
+          - name: loaded_at
+            description: UTC timestamp when the row was loaded into BigQuery.
